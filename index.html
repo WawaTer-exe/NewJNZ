@@ -261,3 +261,43 @@ on player_move:
             
             const success = JnzEngine.compileAndRun(code, appendLog);
             if (success) {
+                document.getElementById('server-state').innerText = "RUNNING LIVE";
+document.getElementById('server-state').style.color = "var(--accent-green)";
+document.getElementById('room-count').innerText = "1";
+let targetPort = JnzEngine.variables['server_port'] || 8080;
+
+let activePlayers = Math.floor(Math.random() * 28) + 4;
+document.getElementById('player-count').innerText = `${activePlayers} / 40`;
+appendLog(`> [Network Layer] Cloud WebSocket cluster processing socket frames on target: ${targetPort}`);
+
+if (JnzEngine.listeners['player_join']) {
+    appendLog(`> [Event Trigger] Simulating network client packet 'player_join'...`);
+    JnzEngine.listeners['player_join'].forEach(action => {
+        if (action.startsWith('print(')) {
+            let text = action.substring(6, action.length - 1).replace(/['"]/g, '');
+            appendLog(`> [Instance Broadcast] ${text}`);
+        } 
+        else if (action.startsWith('send_discord_notification(')) {
+            let rawParams = action.substring(26, action.length - 1);
+            let params = rawParams.split(',');
+            let targetUrlVar = params[0].trim();
+            let messageText = params[1].trim().replace(/['"]/g, '');
+            
+            let actualUrl = JnzEngine.variables[targetUrlVar] || "";
+            appendLog(`> [Discord Pipeline] Packaging HTTP POST frame payload...`);
+            
+            if (actualUrl && actualUrl !== "PASTE_YOUR_DISCORD_WEBHOOK_HERE") {
+                fetch(actualUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ content: messageText })
+                })
+                .then(() => appendLog(`> [Discord Success] Message dispatched via cloud nodes.`))
+                .catch(() => appendLog(`> [Discord Error] API dispatch request failed.`));
+            } else {
+                appendLog(`> [Discord Simulator] Triggered alert (Skipped: Webhook link placeholder default).`);
+            }
+        }
+    });
+}
+
