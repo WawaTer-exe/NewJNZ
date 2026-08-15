@@ -1,0 +1,15 @@
+# server.jnz
+# Native jnz script with integrated Discord webhook mapping
+
+server_port = 8080
+discord_url = "PASTE_YOUR_DISCORD_WEBHOOK_HERE"
+
+print("Initializing jnz Rec Room network layer...")
+
+on player_join:
+    print("New player session created in room instance.")
+    broadcast("Welcome to the Rec Room Lobby Clone!")
+    send_discord_notification(discord_url, "🚀 A player has logged into the jnz server!")
+
+on player_move:
+    sync_spatial_audio()
